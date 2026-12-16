@@ -1,13 +1,7 @@
-# self-repairing-harness
+# An agent harness that diagnoses and repairs failures
 
-Most observability stacks show you exactly *what* an agent did — every span,
-every latency, every token — and nothing about how to fix it. This repo is a
-minimal, runnable model of the alternative: a harness where the debugging
-loop itself is automated.
-
-```
-trace → diagnose → propose diff → approve → patch → re-run original input → lock as regression test
-```
+Follow an agent harness from a failed run through diagnosis and repair.
+The demo shows how execution traces can guide the next attempt.
 
 A toy order-support "agent" ships with two planted production bugs (a
 `ValueError` on amounts like `"1,299.99"` and a `KeyError` on orders missing
@@ -38,19 +32,7 @@ that used to kill it*.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    IN[Incoming request] --> SB[Sandbox<br/>runs staged agent copy]
-    SB --> TR[(data/traces/*.json)]
-    TR -->|failing trace| DG[Diagnoser<br/>error signature → root cause]
-    DG -->|unified diff| AP{Approval gate}
-    AP -->|approved| RP[Repair<br/>patch data/build/agent_app.py]
-    AP -->|rejected| OPEN[Failure stays open]
-    RP --> VR[Verify: re-run the exact<br/>failing input in the sandbox]
-    VR -->|passes| RG[(data/regression_suite.json<br/>failure locked as test)]
-    VR -->|still fails| OPEN
-    RG --> RS[Replay full suite<br/>harness harder to break]
-```
+![An agent harness that diagnoses and repairs failures · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
